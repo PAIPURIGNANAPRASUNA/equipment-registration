@@ -1,0 +1,177 @@
+<div class="card p-4 shadow-sm">
+  <h2 class="text-center mb-4 text-uppercase">Equipment Registration Form</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <div class="row">
+      <div class="col">
+        <label for="name">Equipment Name *</label>
+        <input id="name" class="form-control" formControlName="name" placeholder="Enter equipment name"
+          [class.invalid]="showError('name')">
+        <div class="error" *ngIf="showError('name')">
+          <small *ngIf="f['name'].hasError('required')">Name is required.</small>
+          <small *ngIf="f['name'].hasError('minlength')">Minimum 3 characters required.</small>
+        </div>
+      </div>
+
+      <div class="col">
+        <label for="model">Model *</label>
+        <input id="model" class="form-control" formControlName="model" placeholder="Enter model name"
+          [class.invalid]="showError('model')">
+        <div class="error" *ngIf="showError('model')">
+          <small>Model is required.</small>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col">
+        <label for="serialNumber">Serial Number *</label>
+        <input id="serialNumber" class="form-control" formControlName="serialNumber"
+          placeholder="EQ-2024-001 / LAP-2023" [class.invalid]="showError('serialNumber')">
+        <div class="error" *ngIf="showError('serialNumber')">
+          <small *ngIf="f['serialNumber'].hasError('required')">Serial number is required.</small>
+          <small *ngIf="f['serialNumber'].hasError('pattern') && f['serialNumber'].value">
+            Must be like: EQ-2024-001 or LAP-2023 or PROJ-500-A1.
+          </small>
+        </div>
+      </div>
+
+      <div class="col">
+        <label for="manufacturer">Manufacturer *</label>
+        <input id="manufacturer" class="form-control" formControlName="manufacturer" placeholder="Enter manufacturer"
+          [class.invalid]="showError('manufacturer')">
+        <div class="error" *ngIf="showError('manufacturer')">
+          <small>Manufacturer is required.</small>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col">
+        <label for="purchaseDate">Purchase Date *</label>
+        <input id="purchaseDate" type="date" class="form-control" formControlName="purchaseDate"
+          [class.invalid]="showError('purchaseDate')">
+        <div class="error" *ngIf="showError('purchaseDate')">
+          <small>Purchase date is required.</small>
+        </div>
+      </div>
+
+      <div class="col">
+        <label for="warrantyMonths">Warranty (months) *</label>
+        <input id="warrantyMonths" type="number" class="form-control" formControlName="warrantyMonths" min="1" max="120"
+          placeholder="e.g. 12" [class.invalid]="showError('warrantyMonths')">
+        <div class="error" *ngIf="showError('warrantyMonths')">
+          <small *ngIf="f['warrantyMonths'].hasError('required')">Warranty is required.</small>
+          <small *ngIf="f['warrantyMonths'].hasError('min')">Minimum 1 month.</small>
+          <small *ngIf="f['warrantyMonths'].hasError('max')">Maximum 120 months.</small>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col">
+        <label for="department">Department *</label>
+        <select id="department" class="form-control" formControlName="department"
+          [class.invalid]="showError('department')">
+          <option value="">-- Select Department --</option>
+          <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+        </select>
+        <div class="error" *ngIf="showError('department')">
+          <small>Department is required.</small>
+        </div>
+      </div>
+
+      <div class="col">
+        <label for="location">Location *</label>
+        <input id="location" class="form-control" formControlName="location" placeholder="Enter location"
+          [class.invalid]="showError('location')">
+        <div class="error" *ngIf="showError('location')">
+          <small>Location is required.</small>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col">
+        <label for="price">Price *</label>
+        <input id="price" type="number" step="0.01" class="form-control" formControlName="price"
+          placeholder="Enter price" [class.invalid]="showError('price')">
+        <div class="error" *ngIf="showError('price')">
+          <small *ngIf="f['price'].hasError('required')">Price is required.</small>
+          <small *ngIf="f['price'].hasError('min')">Price cannot be negative.</small>
+        </div>
+      </div>
+
+      <div class="col">
+        <label for="condition">Condition *</label>
+        <select id="condition" class="form-control" formControlName="condition"
+          [class.invalid]="showError('condition')">
+          <option value="">-- Select Condition --</option>
+          <option *ngFor="let c of conditions" [value]="c">{{ c }}</option>
+        </select>
+        <div class="error" *ngIf="showError('condition')">
+          <small>Condition is required.</small>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-12">
+        <label for="notes">Notes</label>
+        <textarea id="notes" class="form-control" rows="3" placeholder="Additional details..."
+          formControlName="notes"></textarea>
+      </div>
+    </div>
+
+    <div class="actions d-flex justify-content-center gap-2 mt-3">
+      <button type="submit" class="btn" [disabled]="form.invalid || isLoading">
+        <span *ngIf="!isLoading">Register</span>
+        <span *ngIf="isLoading">Registering...</span>
+      </button>
+
+      <button type="button" class="btn secondary" (click)="resetForm()">Reset</button>
+      <button type="button" class="btn" (click)="exportList()" [disabled]="equipments.length===0">Export</button>
+      <button type="button" class="btn danger" (click)="clearAll()" [disabled]="equipments.length===0">Clear
+        All</button>
+    </div>
+
+
+    <div class="overlay" *ngIf="successMessage">
+      <div class="success-popup">
+        <p>{{ successMessage }}</p>
+        <button class="btn btn-primary" (click)="successMessage=''">OK</button>
+      </div>
+    </div>
+
+</form>
+
+</div>
+
+<hr />
+
+<div class="list-card">
+  <h3>Registered Equipment ({{ equipments.length }})</h3>
+
+  <div *ngIf="equipments.length === 0">No equipment registered yet.</div>
+
+  <div class="equip-item" *ngFor="let e of equipments">
+    <div class="head">
+      <strong>{{ e.name }}</strong>
+      <small>{{ e.department }} • {{ e.condition }}</small>
+    </div>
+    <div class="meta">
+      <span>Model: {{ e.model }}</span>
+      <span>Serial: {{ e.serialNumber }}</span>
+      <span>Price: ₹{{ e.price | number:'1.2-2' }}</span>
+      <span>Purchased: {{ e.purchaseDate | date:'mediumDate' }}</span>
+      <span>Warranty: {{ e.warrantyMonths }} months</span>
+    </div>
+    <div class="notes" *ngIf="e.notes">Notes: {{ e.notes }}</div>
+  </div>
+</div>
